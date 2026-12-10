@@ -83,6 +83,7 @@ a{color:inherit;text-decoration:none}
 .form-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:var(--sh)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .field{display:flex;flex-direction:column;gap:7px;font-size:14.5px;font-weight:650;color:var(--ink2)}
+.field[hidden]{display:none}
 .field.full{grid-column:1/-1}
 .field input,.field select,.field textarea{
   font:inherit;font-size:15.5px;padding:12px 14px;border:1.5px solid var(--line);

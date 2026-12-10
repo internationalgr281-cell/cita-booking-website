@@ -162,12 +162,28 @@
           </select>
         </label>
         <label class="field">
-          <span data-i18n="f.city">Office / City</span>
-          <input type="text" name="Office/City" placeholder="Madrid, Barcelona...">
+          <span data-i18n="f.city">City *</span>
+          <select name="City" id="citySelect" required>
+            <option value="">—</option>
+            <option value="Barcelona">Barcelona</option>
+            <option value="Madrid">Madrid</option>
+            <option value="Other city">Other city</option>
+          </select>
         </label>
         <label class="field">
           <span data-i18n="f.date">Preferred date</span>
           <input type="date" name="Preferred date">
+        </label>
+        <label class="field full" id="officeField">
+          <span data-i18n="f.office">Office / Comisaría (optional)</span>
+          <select name="Office" id="officeSelect">
+            <option value="">— Not sure, please assign —</option>
+          </select>
+        </label>
+        <label class="field full" id="officeOtherField" hidden>
+          <span data-i18n="f.officeOther">Your city / office name</span>
+          <input type="text" name="Office/Other" id="officeOther"
+                 placeholder="e.g. Sevilla — Oficina de Extranjería">
         </label>
         <label class="field full">
           <span data-i18n="f.addr">Address (in Spain)</span>

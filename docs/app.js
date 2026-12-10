@@ -90,6 +90,66 @@
     setTimeout(function () { d.remove(); }, 4200);
   }
 
+  // ---------- Office list ----------
+  // Offices that handle TIE / NIE / huella / recogida (based on official directories)
+  var OFFICES = {
+    Barcelona: [
+      'Rambla de Guipúscoa, 74 — huellas / NIE',
+      'Carrer de Mallorca, 213 — recogida de TIE',
+      'Via Laietana, 43',
+      'Passeig de Sant Joan, 189',
+      'Carrer de Múrcia, 42 — Sant Andreu',
+      'Zona Franca — Carrer dels Motors, 40',
+      "L'Hospitalet — Rambla de Justo Oliveras, 43",
+      'Badalona — Av. dels Vents, 9-13',
+      'Sant Boi — C. Riera Basté, 43',
+      'Cornellà — Av. de Sant Ildefons',
+      'El Prat — C. del Centre, 4',
+      'Sabadell — C. Montseny, 137',
+      'Granollers', 'Mataró', 'Manresa', 'Vic'
+    ],
+    Madrid: [
+      'Madrid — Avda. de los Poblados, 51 (Aluche)',
+      'Madrid — San Felipe, 7',
+      'Madrid — Santa Engracia',
+      'Alcalá de Henares', 'Alcobendas', 'Alcorcón', 'Aranjuez',
+      'Arganda del Rey', 'Collado Villalba', 'Coslada', 'Fuenlabrada',
+      'Getafe', 'Las Rozas', 'Leganés', 'Majadahonda', 'Móstoles',
+      'Parla', 'Pozuelo de Alarcón', 'Rivas-Vaciamadrid',
+      'Torrejón de Ardoz', 'Valdemoro'
+    ]
+  };
+
+  var citySel = document.getElementById('citySelect');
+  var officeSel = document.getElementById('officeSelect');
+  var officeField = document.getElementById('officeField');
+  var officeOtherField = document.getElementById('officeOtherField');
+
+  function fillOffices(city) {
+    var list = OFFICES[city] || [];
+    officeSel.innerHTML = '<option value="">— Not sure, please assign —</option>';
+    list.forEach(function (name) {
+      var o = document.createElement('option');
+      o.value = name;
+      o.textContent = name;
+      officeSel.appendChild(o);
+    });
+  }
+
+  citySel.addEventListener('change', function () {
+    var city = citySel.value;
+    citySel.classList.remove('invalid');
+    if (city === 'Other city') {
+      officeField.hidden = true;
+      officeOtherField.hidden = false;
+      officeSel.innerHTML = '<option value="">— Not sure, please assign —</option>';
+    } else {
+      officeOtherField.hidden = true;
+      officeField.hidden = false;
+      fillOffices(city);
+    }
+  });
+
   // ---------- Submit ----------
   var form = document.getElementById('citaForm');
   var msg = document.getElementById('formMsg');
@@ -99,7 +159,7 @@
     msg.hidden = true;
     msg.className = 'form-msg';
 
-    var required = ['Full name', 'Email', 'Phone', 'Service'];
+    var required = ['Full name', 'Email', 'Phone', 'Service', 'City'];
     var bad = null;
     required.forEach(function (n) {
       var el = form.elements[n];
