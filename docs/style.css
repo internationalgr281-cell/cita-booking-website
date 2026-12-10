@@ -245,3 +245,21 @@ tbody tr:hover{background:#fbfbfd}
   .kv{grid-template-columns:1fr;gap:2px}
   .kv dt{margin-top:10px}
 }
+
+/* ---------- Fast service banner ---------- */
+.fastbar{background:linear-gradient(90deg,#fff8ea,#fdf2f4);border-top:1px solid rgba(158,27,50,.12);border-bottom:1px solid rgba(158,27,50,.12)}
+.fastbar-inner{display:flex;align-items:center;gap:20px;padding:22px 0;flex-wrap:wrap}
+.fb-ico{font-size:36px;line-height:1}
+.fb-txt{flex:1 1 340px}
+.fb-txt b{display:block;font-size:18px;color:var(--red);margin-bottom:5px;line-height:1.35}
+.fb-txt p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.65}
+
+/* ---------- SEO copy ---------- */
+.seo-copy p{font-size:15px;line-height:1.85;color:var(--ink2);margin:0 0 14px}
+.seo-copy p b{color:var(--ink)}
+
+@media (max-width:760px){
+  .fastbar-inner{gap:12px}
+  .fb-txt b{font-size:16.5px}
+  .fb-ico{font-size:30px}
+}

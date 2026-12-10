@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://internationalgr281-cell.github.io/cita-booking-website/sitemap.xml
