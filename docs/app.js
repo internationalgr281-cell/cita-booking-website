@@ -90,69 +90,63 @@
     setTimeout(function () { d.remove(); }, 4200);
   }
 
-  // ---------- Province / City / Office ----------
+  // ---------- Province / Office ----------
   // Offices that handle TIE / NIE / huella / recogida (from official cita previa directories)
   var PROVINCES = {
-    Barcelona: {
-      'Barcelona': [
-        'Rambla de Guipúscoa, 74 — huellas / NIE',
-        'Carrer de Mallorca, 213 — recogida de TIE',
-        'Via Laietana, 43',
-        'Passeig de Sant Joan, 189',
-        'Carrer de Múrcia, 42 — Sant Andreu',
-        'Zona Franca — Carrer dels Motors, 40'
-      ],
-      "L'Hospitalet de Llobregat": ['Rambla de Justo Oliveras, 43'],
-      'Badalona': ['Av. dels Vents, 9-13'],
-      'Sant Boi de Llobregat': ['Carrer Riera Basté, 43'],
-      'Cornellà de Llobregat': ['Av. de Sant Ildefons'],
-      'El Prat de Llobregat': ['Carrer del Centre, 4'],
-      'Viladecans': ['Carrer Ballester, 8'],
-      'Sant Feliu de Llobregat': ['Comisaría de Sant Feliu de Llobregat'],
-      'Sabadell': ['Carrer Montseny, 137'],
-      'Terrassa': ['Comisaría de Terrassa'],
-      'Mataró': ['Comisaría de Mataró'],
-      'Granollers': ['Comisaría de Granollers'],
-      'Santa Coloma de Gramenet': ['Comisaría de Santa Coloma de Gramenet'],
-      'Sant Adrià de Besòs': ['Comisaría de Sant Adrià de Besòs'],
-      'Manresa': ['Carrer Soler i March, 5'],
-      'Vic': ['Carrer Bisbe Morgades, 4']
-    },
-    Madrid: {
-      'Madrid': [
-        'Avda. de los Poblados, 51 — Aluche',
-        'San Felipe, 7',
-        'Santa Engracia'
-      ],
-      'Alcalá de Henares': ['Comisaría de Alcalá de Henares'],
-      'Alcobendas': ['Comisaría de Alcobendas'],
-      'Alcorcón': ['Comisaría de Alcorcón'],
-      'Aranjuez': ['Avda. Príncipe, 40'],
-      'Arganda del Rey': ['Av. Mediterráneo, 7'],
-      'Collado Villalba': ['San Fernando, 27'],
-      'Coslada': ['Guadalquivir, 16'],
-      'Fuenlabrada': ['Calle de los Ángeles, 9'],
-      'Getafe': ['Calle Churruca, 6'],
-      'Las Rozas de Madrid': ['José Echegaray, 10'],
-      'Leganés': ['Avda. de la Universidad, 27'],
-      'Majadahonda': ['Ctra. Villanueva del Pardillo, 3'],
-      'Móstoles': ['Granada, 9'],
-      'Parla': ['Avda. Juan Carlos I, 2'],
-      'Pozuelo de Alarcón': ['Camino de las Huertas, 36'],
-      'Rivas-Vaciamadrid': ['José Hierro, 82'],
-      'Torrejón de Ardoz': ['Hilados, 15'],
-      'Valdemoro': ['Avda. de España, 97'],
-      'Colmenar Viejo': ['Comisaría de Colmenar Viejo'],
-      'San Sebastián de los Reyes': ['Comisaría de San Sebastián de los Reyes'],
-      'San Lorenzo de El Escorial': ['Comisaría de San Lorenzo de El Escorial'],
-      'Navalcarnero': ['Comisaría de Navalcarnero'],
-      'Ciempozuelos': ['Comisaría de Ciempozuelos']
-    }
+    Barcelona: [
+      'Barcelona — Rambla de Guipúscoa, 74 (huellas / NIE)',
+      'Barcelona — Carrer de Mallorca, 213 (recogida de TIE)',
+      'Barcelona — Via Laietana, 43',
+      'Barcelona — Passeig de Sant Joan, 189',
+      'Barcelona — Carrer de Múrcia, 42 (Sant Andreu)',
+      'Barcelona — Zona Franca, Carrer dels Motors, 40',
+      "L'Hospitalet de Llobregat — Rambla de Justo Oliveras, 43",
+      'Badalona — Av. dels Vents, 9-13',
+      'Sant Boi de Llobregat — Carrer Riera Basté, 43',
+      'Cornellà de Llobregat — Av. de Sant Ildefons',
+      'El Prat de Llobregat — Carrer del Centre, 4',
+      'Viladecans — Carrer Ballester, 8',
+      'Sant Feliu de Llobregat — comisaría local',
+      'Sabadell — Carrer Montseny, 137',
+      'Terrassa — comisaría local',
+      'Mataró — comisaría local',
+      'Granollers — comisaría local',
+      'Santa Coloma de Gramenet — comisaría local',
+      'Sant Adrià de Besòs — comisaría local',
+      'Manresa — Carrer Soler i March, 5',
+      'Vic — Carrer Bisbe Morgades, 4'
+    ],
+    Madrid: [
+      'Madrid — Avda. de los Poblados, 51 (Aluche)',
+      'Madrid — San Felipe, 7',
+      'Madrid — Santa Engracia',
+      'Alcalá de Henares — comisaría local',
+      'Alcobendas — comisaría local',
+      'Alcorcón — comisaría local',
+      'Aranjuez — Avda. Príncipe, 40',
+      'Arganda del Rey — Av. Mediterráneo, 7',
+      'Collado Villalba — San Fernando, 27',
+      'Coslada — Guadalquivir, 16',
+      'Fuenlabrada — Calle de los Ángeles, 9',
+      'Getafe — Calle Churruca, 6',
+      'Las Rozas de Madrid — José Echegaray, 10',
+      'Leganés — Avda. de la Universidad, 27',
+      'Majadahonda — Ctra. Villanueva del Pardillo, 3',
+      'Móstoles — Granada, 9',
+      'Parla — Avda. Juan Carlos I, 2',
+      'Pozuelo de Alarcón — Camino de las Huertas, 36',
+      'Rivas-Vaciamadrid — José Hierro, 82',
+      'Torrejón de Ardoz — Hilados, 15',
+      'Valdemoro — Avda. de España, 97',
+      'Colmenar Viejo — comisaría local',
+      'San Sebastián de los Reyes — comisaría local',
+      'San Lorenzo de El Escorial — comisaría local',
+      'Navalcarnero — comisaría local',
+      'Ciempozuelos — comisaría local'
+    ]
   };
 
   var provinceSel = document.getElementById('provinceSelect');
-  var cityField = document.getElementById('cityField');
-  var citySel = document.getElementById('citySelect');
   var officeField = document.getElementById('officeField');
   var officeSel = document.getElementById('officeSelect');
   var provOtherField = document.getElementById('provinceOtherField');
@@ -175,34 +169,19 @@
     provinceSel.classList.remove('invalid');
     provOtherInput.value = '';
     if (!p) {
-      cityField.hidden = true;
       officeField.hidden = true;
       provOtherField.hidden = true;
-      return;
-    }
-    if (p === 'Other province') {
-      cityField.hidden = true;
-      officeField.hidden = true;
-      provOtherField.hidden = false;
-      return;
-    }
-    provOtherField.hidden = true;
-    cityField.hidden = false;
-    fillSelect(citySel, Object.keys(PROVINCES[p]), '<option value="">— Select city —</option>');
-    officeField.hidden = true;
-    fillSelect(officeSel, [], PLACEHOLDER_OFFICE);
-  });
-
-  citySel.addEventListener('change', function () {
-    var p = provinceSel.value;
-    var c = citySel.value;
-    citySel.classList.remove('invalid');
-    if (!c || !PROVINCES[p] || !PROVINCES[p][c]) {
-      officeField.hidden = true;
       fillSelect(officeSel, [], PLACEHOLDER_OFFICE);
       return;
     }
-    fillSelect(officeSel, PROVINCES[p][c], PLACEHOLDER_OFFICE);
+    if (p === 'Other province') {
+      officeField.hidden = true;
+      provOtherField.hidden = false;
+      fillSelect(officeSel, [], PLACEHOLDER_OFFICE);
+      return;
+    }
+    provOtherField.hidden = true;
+    fillSelect(officeSel, PROVINCES[p] || [], PLACEHOLDER_OFFICE);
     officeField.hidden = false;
   });
 
@@ -226,14 +205,9 @@
       if ((empty || invalid) && !bad) bad = el;
     });
 
-    // Province → City (or free text for "Other province")
+    // "Other province" needs the free-text field
     var prov = provinceSel.value;
-    if (prov && prov !== 'Other province') {
-      if (!citySel.value) {
-        citySel.classList.add('invalid');
-        if (!bad) bad = citySel;
-      }
-    } else if (prov === 'Other province') {
+    if (prov === 'Other province') {
       if (!provOtherInput.value.trim()) {
         provOtherInput.classList.add('invalid');
         if (!bad) bad = provOtherInput;
