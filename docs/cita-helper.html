@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cita Helper — One-click fill | CitaBooking</title>
+<meta name="description" content="Internal tool: paste a customer's cita submission and send it to the Cita Helper extension in one click.">
+<link rel="canonical" href="https://internationalgr281-cell.github.io/cita-booking-website/cita-helper.html">
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+.tool{max-width:980px;margin:0 auto}
+.tool-head{margin-bottom:26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--sh);margin-bottom:20px}
+.card h3{font-size:17px;font-weight:800;letter-spacing:-.3px;margin-bottom:6px}
+.card .sub{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+textarea.paste{width:100%;box-sizing:border-box;min-height:180px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;font:inherit;font-size:14px;line-height:1.55;resize:vertical}
+textarea.paste:focus{outline:none;border-color:var(--red);background:#fff;box-shadow:0 0 0 4px rgba(158,27,50,.10)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn-lg{padding:15px 30px;font-size:16px}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--red);background:rgba(158,27,50,.08);padding:5px 11px;border-radius:99px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--bg-alt);border:1px solid var(--line);color:var(--ink2)}
+.chip.good{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+.chip.bad{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.msg{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;font-size:14.5px;font-weight:600;line-height:1.55;border:1px solid}
+.msg.show{display:block}
+.msg.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.msg.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.msg.info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.ext-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.ext-row .field{flex:1 1 320px}
+.hint{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.6}
+.hint code{background:var(--bg-alt);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px}
+.steps{display:grid;gap:12px}
+.step{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--ink2);line-height:1.6}
+.step .n{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:rgba(158,27,50,.1);color:var(--red);display:grid;place-items:center;font-weight:800;font-size:13px}
+.step b{color:var(--ink)}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#0f1115;color:#cbd5e1;border-radius:12px;padding:13px 15px;max-height:180px;overflow:auto;white-space:pre-wrap;line-height:1.6}
+.log:empty{display:none}
+.svc{font-size:15px;font-weight:800;color:var(--red);margin-top:4px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">E</span>
+      <span class="brand-text">Cita<b>Booking</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Back to site</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container tool">
+
+    <div class="tool-head">
+      <span class="tag">Staff tool</span>
+      <h2 class="sec-title left">Cita Helper — one-click fill</h2>
+      <p class="sec-sub left" style="max-width:720px">
+        Paste a customer's submission here, check the details, then press one button.
+        The Cita Helper extension receives the applicant and fills every field of the
+        cita form for you.
+      </p>
+    </div>
+
+    <!-- 1. Paste -->
+    <div class="card">
+      <h3>1 · Paste the customer submission</h3>
+      <p class="sub">Open the notification email you received, select all of it (Ctrl+A), copy (Ctrl+C) and paste it below.</p>
+      <textarea class="paste" id="pasteBox" placeholder="Paste the customer's email here — name, phone, email, passport / NIE, nationality, province, service…"></textarea>
+      <div class="actions">
+        <button class="btn btn-primary" id="extractBtn" type="button">Extract details</button>
+        <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <!-- 2. Check -->
+    <div class="card">
+      <h3>2 · Check the details</h3>
+      <p class="sub">Everything is editable. Fix anything the customer wrote incorrectly before sending.</p>
+
+      <div id="serviceLine" hidden>
+        <div class="hint">Requested service</div>
+        <div class="svc" id="serviceVal">—</div>
+      </div>
+
+      <div class="grid3" style="margin-top:16px">
+        <label class="field">
+          <span>Document type</span>
+          <select id="docType">
+            <option value="NIE">NIE / TIE</option>
+            <option value="DNI">DNI</option>
+            <option value="PASAPORTE">Passport</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Document number</span>
+          <input type="text" id="docNumber" placeholder="X1234567A">
+        </label>
+        <label class="field">
+          <span>Province</span>
+          <select id="province"><option value="">— choose —</option></select>
+        </label>
+        <label class="field full">
+          <span>Full name (as in passport)</span>
+          <input type="text" id="fullName" placeholder="Md. Rahman">
+        </label>
+        <label class="field">
+          <span>Nationality</span>
+          <input type="text" id="nationality" placeholder="BANGLADESH">
+        </label>
+        <label class="field">
+          <span>Phone (Spanish mobile)</span>
+          <input type="text" id="phone" placeholder="600 000 000">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="email" placeholder="you@example.com">
+        </label>
+        <label class="field">
+          <span>Available from</span>
+          <input type="date" id="dateFrom">
+        </label>
+        <label class="field">
+          <span>Available until</span>
+          <input type="date" id="dateTo">
+        </label>
+      </div>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary btn-lg" id="sendBtn" type="button">⚡ Fill in Cita Helper</button>
+        <button class="btn btn-ghost" id="copyBtn" type="button">Copy details</button>
+      </div>
+
+      <div class="msg" id="msg"></div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <!-- 3. Setup -->
+    <div class="card">
+      <h3>One-time setup</h3>
+      <p class="sub">Tell this page your Cita Helper extension ID. It is saved in this browser only.</p>
+      <div class="ext-row">
+        <label class="field">
+          <span>Cita Helper extension ID (32 characters)</span>
+          <input type="text" id="extId" placeholder="abcdefghijklmnopqrstuvwxyzabcdef" spellcheck="false" autocomplete="off">
+        </label>
+        <button class="btn btn-ghost" id="testBtn" type="button" style="margin-bottom:2px">Test connection</button>
+      </div>
+      <p class="hint">
+        Find it at <code>chrome://extensions</code> → enable <b>Developer mode</b> →
+        <b>Cita Helper</b> → Details → <b>Extension ID</b>.
+      </p>
+    </div>
+
+    <!-- How to -->
+    <div class="card">
+      <h3>How to use it</h3>
+      <div class="steps" style="margin-top:14px">
+        <div class="step"><span class="n">1</span><span>Open the notification email from the customer's submission, select all and copy it.</span></div>
+        <div class="step"><span class="n">2</span><span>Paste it above and press <b>Extract details</b>. Fix anything wrong — especially the phone number, which must be a Spanish mobile (<b>6xx xxx xxx</b> or <b>7xx xxx xxx</b>).</span></div>
+        <div class="step"><span class="n">3</span><span>Press <b>⚡ Fill in Cita Helper</b>. The extension saves the applicant and selects the province, then books and fills the cita automatically.</span></div>
+      </div>
+      <p class="hint">
+        If the button says the extension cannot be reached: make sure Cita Helper is installed and enabled,
+        the ID above is correct, and the extension was reloaded after its last update.
+        The <b>Copy details</b> button always works as a fallback — paste the result into
+        Cita Helper's “one-click fill” page.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-bottom">© 2026 CitaBooking</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Same province list the extension uses ---------- */
+  var PROVINCES = {"1":"Araba/Álava","2":"Albacete","3":"Alicante","4":"Almería","5":"Ávila","6":"Badajoz","7":"Illes Balears","8":"Barcelona","9":"Burgos","10":"Cáceres","11":"Cádiz","12":"Castellón","13":"Ciudad Real","14":"Córdoba","15":"A Coruña","16":"Cuenca","17":"Girona","18":"Granada","19":"Guadalajara","20":"Gipuzkoa","21":"Huelva","22":"Huesca","23":"Jaén","24":"León","25":"Lleida","26":"La Rioja","27":"Lugo","28":"Madrid","29":"Málaga","30":"Murcia","31":"Navarra","32":"Ourense","33":"Asturias","34":"Palencia","35":"Las Palmas","36":"Pontevedra","37":"Salamanca","38":"S.C. Tenerife","39":"Cantabria","40":"Segovia","41":"Sevilla","42":"Soria","43":"Tarragona","44":"Teruel","45":"Toledo","46":"Valencia","47":"Valladolid","48":"Bizkaia","49":"Zamora","50":"Zaragoza","51":"Ceuta","52":"Melilla"};
+
+  /* ---------- Validation rules, identical to the extension ---------- */
+  var DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+  function normDoc(s) { return String(s || "").toUpperCase().replace(/[\s.-]/g, ""); }
+
+  function dniOk(d) {
+    var m = /^(\d{8})([A-Z])$/.exec(d);
+    return !!m && DNI_LETTERS[Number(m[1]) % 23] === m[2];
+  }
+  function nieOk(d) {
+    var m = /^([XYZ])(\d{7})([A-Z])$/.exec(d);
+    if (!m) return false;
+    var p = { X: "0", Y: "1", Z: "2" }[m[1]];
+    return DNI_LETTERS[Number(p + m[2]) % 23] === m[3];
+  }
+  function docOk(type, d) {
+    if (type === "PASAPORTE") return /^[A-Z0-9]{5,15}$/.test(d);
+    if (type === "DNI") return dniOk(d);
+    return nieOk(d);
+  }
+  function normPhone(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (d.indexOf("0034") === 0) d = d.slice(4);
+    else if (d.length === 11 && d.indexOf("34") === 0) d = d.slice(2);
+    return d;
+  }
+  function phoneOk(d) { return /^[67]\d{8}$/.test(d); }
+  function emailOk(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim()); }
+
+  /* ---------- Helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function stripAcc(s) {
+    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+  }
+  function tidy(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+
+  /* ---------- Field labels used by the notification email ---------- */
+  var LABELS = [
+    [/^(full\s*name|name|nombre|nom)$/, "fullName"],
+    [/^(e-?mail|email address|correo(\s*electr[oó]nico)?)$/, "email"],
+    [/^(phone|phone\/whatsapp|whatsapp|tel[eé]fono|mobile|movil|m[oó]vil)$/, "phone"],
+    [/^(nationality|nacionalidad|naci[oó]n)$/, "nationality"],
+    [/^(passport number|passport|pasaporte)$/, "passport"],
+    [/^(nie\/tie number|nie\/tie|nie|tie number|tie|nif)$/, "nie"],
+    [/^(date of birth|fecha de nacimiento|dob)$/, "dob"],
+    [/^(service|servicio)$/, "service"],
+    [/^(province|provincia)$/, "province"],
+    [/^(province\/other|province other|other province)$/, "provinceOther"],
+    [/^(preferred date|fecha preferida)$/, "prefDate"],
+    [/^(office|oficina|comisar[ií]a)$/, "office"],
+    [/^(address|direcci[oó]n)$/, "address"],
+    [/^(notes|additional notes|observaciones)$/, "notes"]
+  ];
+  function labelField(key) {
+    for (var i = 0; i < LABELS.length; i++) if (LABELS[i][0].test(key)) return LABELS[i][1];
+    return null;
+  }
+  function normKey(k) {
+    return tidy(String(k || "").toLowerCase())
+      .replace(/\s*\/\s*/g, "/")
+      .replace(/[:.\s]+$/, "")
+      .replace(/\s+/g, " ");
+  }
+
+  /* ---------- Find a province code inside a piece of text ---------- */
+  function findProvince(text) {
+    var t = stripAcc(text);
+    var entries = Object.keys(PROVINCES).map(function (c) { return [c, PROVINCES[c]]; });
+    entries.sort(function (a, b) { return b[1].length - a[1].length; });
+    for (var i = 0; i < entries.length; i++) {
+      if (t.indexOf(stripAcc(entries[i][1])) !== -1) return entries[i][0];
+    }
+    return "";
+  }
+
+  /* ---------- Parse the pasted submission ---------- */
+  function extract(text) {
+    var out = {
+      docType: "", docNumber: "", fullName: "", nationality: "", phone: "",
+      email: "", provinceCode: "", dateFrom: "", dateTo: "", service: ""
+    };
+    var raw = {};
+    var t = String(text || "").replace(/\r\n?/g, "\n");
+    var lines = t.split("\n").map(tidy).filter(Boolean);
+
+    // Pass 1 — "Label: value" and "Label | value"
+    for (var i = 0; i < lines.length; i++) {
+      var m = /^([^:|]{2,45})[:|]\s*(.+)$/.exec(lines[i]);
+      if (!m) continue;
+      var f = labelField(normKey(m[1]));
+      if (f && raw[f] === undefined) raw[f] = tidy(m[2]);
+    }
+    // Pass 2 — label alone on one line, value on the next
+    for (var j = 0; j < lines.length - 1; j++) {
+      var f2 = labelField(normKey(lines[j]));
+      if (f2 && raw[f2] === undefined && !/[:|]/.test(lines[j + 1])) raw[f2] = tidy(lines[j + 1]);
+    }
+
+    out.service = raw.service || "";
+    out.fullName = raw.fullName || "";
+    out.email = raw.email || "";
+    out.nationality = raw.nationality ? stripAcc(raw.nationality).split(" ")[0] : "";
+    out.phone = raw.phone ? normPhone(raw.phone) : "";
+
+    // Document number: NIE/TIE first, then passport, then anything found in the text
+    if (raw.nie) out.docNumber = normDoc(raw.nie);
+    if (!out.docNumber && raw.passport) out.docNumber = normDoc(raw.passport);
+    if (out.docNumber) {
+      out.docType = nieOk(out.docNumber) ? "NIE" : (dniOk(out.docNumber) ? "DNI" : "PASAPORTE");
+    }
+
+    // Regex fallbacks over the whole text (same rules as the extension)
+    var nieM = /\b([XYZ])[\s.-]?(\d{7})[\s.-]?([A-Z0-9])\b/i.exec(t);
+    if (!out.docNumber && nieM && nieOk(normDoc(nieM[0]))) {
+      out.docType = "NIE"; out.docNumber = normDoc(nieM[0]);
+    }
+    if (!out.docNumber) {
+      var dniM = /\b(\d{8})[\s.-]?([A-Z])\b/i.exec(t);
+      if (dniM && dniOk(dniM[1] + dniM[2].toUpperCase())) {
+        out.docType = "DNI"; out.docNumber = dniM[1] + dniM[2].toUpperCase();
+      }
+    }
+    if (!out.docNumber) {
+      var passM = /(?:pasaporte|passport|pasaport)\s*[:\-]?\s*([A-Z0-9]{5,15})/i.exec(t);
+      if (passM) { out.docType = "PASAPORTE"; out.docNumber = passM[1].toUpperCase(); }
+    }
+
+    if (!out.phone) {
+      var phM = /\b(?:\+?34[\s.-]*)?([67][\s.-]?(?:\d[\s.-]?){8})\b/.exec(t);
+      if (phM) out.phone = normPhone(phM[1]);
+    }
+    if (!out.email) {
+      var emM = /[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}/.exec(t);
+      if (emM) out.email = emM[0].trim();
+    }
+    if (!out.fullName) {
+      var nmM = /(?:full\s*name|name|nombre)\s*[:\-]\s*([^\n,;]{3,60})/i.exec(t);
+      if (nmM) out.fullName = tidy(nmM[1]);
+      else {
+        var cands = lines
+          .map(function (l) { return tidy(l.replace(/^[^:]{1,25}:\s*/, "")); })
+          .filter(function (l) {
+            return /^[A-Za-zÀ-ÿ' ]{3,50}$/.test(l) && l.split(" ").length >= 2 && l.split(" ").length <= 6;
+          })
+          .sort(function (a, b) { return b.length - a.length; });
+        if (cands.length) out.fullName = cands[0];
+      }
+    }
+    if (!out.nationality) {
+      var natM = /(?:nationality|nacionalidad)\s*[:\-]\s*([A-Za-zÀ-ÿ ]{3,30})/i.exec(t);
+      if (natM) out.nationality = stripAcc(natM[1]).split(" ")[0];
+      else {
+        var list = ["BANGLADESH","PAKISTAN","MARRUECOS","INDIA","NEPAL","SENEGAL","MALI","GAMBIA","CONGO","NIGERIA","UCRANIA","COLOMBIA","VENEZUELA","ECUADOR","PERU","ARGENTINA","BRASIL","CHINA","FILIPINAS"];
+        for (var k = 0; k < list.length; k++) {
+          if (new RegExp("\\b" + list[k] + "\\b", "i").test(t)) { out.nationality = list[k]; break; }
+        }
+      }
+    }
+
+    // Province: form field first, then anywhere in the text
+    var provSrc = raw.provinceOther || raw.province || "";
+    if (provSrc && !/^other\s*province$/i.test(provSrc)) out.provinceCode = findProvince(provSrc);
+    if (!out.provinceCode) out.provinceCode = findProvince(t);
+    if (/^other\s*province$/i.test(provSrc) && !out.provinceCode) out.provinceCode = "";
+
+    // Dates: ISO (date input) or dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy
+    function isoOrSlash(s) {
+      if (!s) return "";
+      var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+      if (iso) return iso[0];
+      var d = /\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/.exec(s);
+      if (d) {
+        var y = Number(d[3]) < 100 ? 2000 + Number(d[3]) : Number(d[3]);
+        return y + "-" + String(Number(d[2])).padStart(2, "0") + "-" + String(Number(d[1])).padStart(2, "0");
+      }
+      return "";
+    }
+    out.dateFrom = isoOrSlash(raw.prefDate);
+    if (!out.dateFrom) {
+      var dm = [...t.matchAll(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/g)];
+      if (dm.length) {
+        var y0 = Number(dm[0][3]) < 100 ? 2000 + Number(dm[0][3]) : Number(dm[0][3]);
+        out.dateFrom = y0 + "-" + String(Number(dm[0][2])).padStart(2, "0") + "-" + String(Number(dm[0][1])).padStart(2, "0");
+      }
+      if (dm.length > 1) {
+        var y1 = Number(dm[1][3]) < 100 ? 2000 + Number(dm[1][3]) : Number(dm[1][3]);
+        out.dateTo = y1 + "-" + String(Number(dm[1][2])).padStart(2, "0") + "-" + String(Number(dm[1][1])).padStart(2, "0");
+      }
+    } else {
+      out.dateTo = isoOrSlash(raw.prefDateTo || "");
+    }
+
+    return out;
+  }
+
+  /* ---------- Read the editable form back ---------- */
+  function readForm() {
+    return {
+      docType: $("docType").value,
+      docNumber: normDoc($("docNumber").value),
+      fullName: tidy($("fullName").value),
+      nationality: tidy($("nationality").value),
+      phone: normPhone($("phone").value),
+      email: tidy($("email").value),
+      provinceCode: $("province").value,
+      dateFrom: $("dateFrom").value,
+      dateTo: $("dateTo").value
+    };
+  }
+
+  function problems(f) {
+    var p = [];
+    if (!f.docNumber || !docOk(f.docType, f.docNumber)) {
+      p.push(f.docType === "PASAPORTE" ? "passport number (5–15 letters/digits)"
+        : f.docType === "DNI" ? "DNI number + control letter"
+        : "NIE number (X/Y/Z + 7 digits + control letter)");
+    }
+    if (!f.fullName || f.fullName.length < 3) p.push("full name (at least 3 characters)");
+    if (!f.nationality || f.nationality.length < 2) p.push("nationality (at least 2 characters)");
+    if (!phoneOk(f.phone)) p.push("Spanish mobile phone (6xx/7xx + 8 digits)");
+    if (!emailOk(f.email)) p.push("valid email address");
+    if (!f.provinceCode) p.push("province");
+    return p;
+  }
+
+  function renderChips(f) {
+    var box = $("chips");
+    var p = problems(f);
+    var items = [];
+    items.push(chip(!f.docNumber || !docOk(f.docType, f.docNumber), "Document"));
+    items.push(chip(!f.fullName || f.fullName.length < 3, "Name"));
+    items.push(chip(!f.nationality || f.nationality.length < 2, "Nationality"));
+    items.push(chip(!phoneOk(f.phone), "Phone"));
+    items.push(chip(!emailOk(f.email), "Email"));
+    items.push(chip(!f.provinceCode, "Province"));
+    box.innerHTML = items.join("") + (p.length
+      ? '<span class="chip bad">' + p.length + " field(s) to fix</span>"
+      : '<span class="chip good">Ready to send</span>');
+  }
+  function chip(bad, label) {
+    return '<span class="chip ' + (bad ? "bad" : "good") + '">' + label + "</span>";
+  }
+
+  /* ---------- Logging + messages ---------- */
+  function log(s) {
+    var el = $("log");
+    el.textContent += (el.textContent ? "\n" : "") + "[" + new Date().toLocaleTimeString() + "] " + s;
+    el.scrollTop = el.scrollHeight;
+  }
+  function msg(text, kind) {
+    var el = $("msg");
+    el.className = "msg show " + (kind || "info");
+    el.textContent = text;
+  }
+  function hideMsg() { $("msg").className = "msg"; }
+
+  /* ---------- Fill the form from an extracted object ---------- */
+  function apply(f) {
+    if (f.docType) $("docType").value = f.docType;
+    $("docNumber").value = f.docNumber || "";
+    $("fullName").value = f.fullName || "";
+    $("nationality").value = f.nationality || "";
+    $("phone").value = f.phone || "";
+    $("email").value = f.email || "";
+    $("province").value = f.provinceCode || "";
+    $("dateFrom").value = f.dateFrom || "";
+    $("dateTo").value = f.dateTo || "";
+    if (f.service) {
+      $("serviceVal").textContent = f.service;
+      $("serviceLine").hidden = false;
+    }
+    renderChips(readForm());
+  }
+
+  /* ---------- Build the payload for the extension ---------- */
+  function payload() {
+    var f = readForm();
+    return {
+      type: "PASTE_SAVE",
+      docType: f.docType,
+      docNumber: f.docNumber,
+      fullName: f.fullName,
+      nationality: f.nationality,
+      phone: f.phone,
+      email: f.email,
+      provinceCode: f.provinceCode,
+      dateFrom: f.dateFrom,
+      dateTo: f.dateTo
+    };
+  }
+
+  function copyText() {
+    var f = readForm();
+    var label = f.docType === "PASAPORTE" ? "Passport" : f.docType;
+    return [
+      label + " " + f.docNumber,
+      "Full name: " + f.fullName,
+      "Nationality: " + f.nationality,
+      "Phone: " + f.phone,
+      "Email: " + f.email,
+      "Province: " + (PROVINCES[f.provinceCode] || "")
+    ].filter(function (l) { return !/:\s*$/.test(l); }).join("\n");
+  }
+
+  /* ---------- Send to the extension ---------- */
+  function extId() { return $("extId").value.trim().toLowerCase(); }
+
+  function validId(id) { return /^[a-p]{32}$/.test(id); }
+
+  function send() {
+    hideMsg();
+    var f = readForm();
+    renderChips(f);
+    var p = problems(f);
+    if (p.length) {
+      msg("Fix this first: " + p.join(", ") + ".", "err");
+      return;
+    }
+    var id = extId();
+    if (!validId(id)) {
+      msg("Enter your Cita Helper extension ID in the “One-time setup” card above (32 characters, a–p).", "err");
+      document.getElementById("extId").focus();
+      return;
+    }
+    localStorage.setItem("chExtId", id);
+
+    if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.sendMessage) {
+      msg("This page must be opened in Chrome or another Chromium browser.", "err");
+      return;
+    }
+
+    log("Sending applicant to Cita Helper…");
+    try {
+      chrome.runtime.sendMessage(id, payload(), function (res) {
+        var err = chrome.runtime.lastError;
+        if (err) {
+          log("Error: " + err.message);
+          msg("Cita Helper did not answer. Check that the extension ID is right, the extension is enabled, and it has been reloaded. You can still use “Copy details”.", "err");
+          return;
+        }
+        if (!res) {
+          msg("Cita Helper answered nothing. Reload the extension and try again.", "err");
+          return;
+        }
+        if (res.ok) {
+          log("Saved: " + (res.saved && res.saved.fullName) + " (" + (res.count || 0) + " applicant(s))");
+          msg("Done — " + (res.saved && res.saved.fullName ? res.saved.fullName : "the applicant") +
+              " was saved in Cita Helper with province " + (PROVINCES[f.provinceCode] || f.provinceCode) +
+              ". Open the cita page and the extension will fill every field.", "ok");
+        } else if (res.errors) {
+          var list = Object.keys(res.errors).map(function (k) { return res.errors[k]; }).join(", ");
+          msg("The extension rejected the data: " + list, "err");
+        } else if (res.locked) {
+          msg("Cita Helper is locked — unlock the vault in the extension first.", "err");
+        } else {
+          msg("Not sent: " + (res.error || "unknown error"), "err");
+        }
+      });
+    } catch (e) {
+      log("Exception: " + e.message);
+      msg("Could not reach the extension: " + e.message, "err");
+    }
+  }
+
+  function test() {
+    hideMsg();
+    var id = extId();
+    if (!validId(id)) { msg("Enter a valid 32-character extension ID first.", "err"); return; }
+    localStorage.setItem("chExtId", id);
+    if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.sendMessage) {
+      msg("Open this page in Chrome.", "err"); return;
+    }
+    log("Testing connection to Cita Helper…");
+    try {
+      chrome.runtime.sendMessage(id, { type: "DASH_STATE" }, function (res) {
+        var err = chrome.runtime.lastError;
+        if (err) { log("Error: " + err.message); msg("No connection — check the ID and that the extension is enabled.", "err"); return; }
+        if (res && res.ok) {
+          log("Connected — extension v" + res.version + ", " + (res.applicants ? res.applicants.length : 0) + " applicant(s), locked: " + res.locked);
+          msg("Connected to Cita Helper v" + res.version + ".", "ok");
+        } else {
+          msg("The extension replied but refused the connection.", "err");
+        }
+      });
+    } catch (e) { msg("Could not reach the extension: " + e.message, "err"); }
+  }
+
+  /* ---------- Init ---------- */
+  function init() {
+    var sel = $("province");
+    Object.keys(PROVINCES).forEach(function (code) {
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = code + " — " + PROVINCES[code];
+      sel.appendChild(o);
+    });
+
+    var saved = localStorage.getItem("chExtId");
+    if (saved) $("extId").value = saved;
+
+    $("extractBtn").addEventListener("click", function () {
+      var text = $("pasteBox").value;
+      if (!tidy(text)) { msg("Paste the customer's submission first.", "err"); return; }
+      hideMsg();
+      var f = extract(text);
+      apply(f);
+      var n = Object.keys(f).filter(function (k) { return f[k]; }).length;
+      log("Extracted " + n + " value(s) from the pasted text.");
+      var p = problems(readForm());
+      if (p.length) msg("Extracted. Still needed: " + p.join(", ") + ".", "info");
+      else msg("Everything extracted — press ⚡ Fill in Cita Helper.", "ok");
+      document.getElementById("docNumber").focus();
+    });
+
+    $("clearBtn").addEventListener("click", function () {
+      $("pasteBox").value = "";
+      ["docNumber", "fullName", "nationality", "phone", "email", "dateFrom", "dateTo"].forEach(function (id) { $(id).value = ""; });
+      $("province").value = "";
+      $("serviceLine").hidden = true;
+      $("log").textContent = "";
+      hideMsg();
+      renderChips(readForm());
+    });
+
+    ["docType", "docNumber", "fullName", "nationality", "phone", "email", "province", "dateFrom", "dateTo"]
+      .forEach(function (id) {
+        $(id).addEventListener("input", function () { hideMsg(); renderChips(readForm()); });
+        $(id).addEventListener("change", function () { hideMsg(); renderChips(readForm()); });
+      });
+
+    $("sendBtn").addEventListener("click", send);
+    $("testBtn").addEventListener("click", test);
+
+    $("copyBtn").addEventListener("click", function () {
+      var text = copyText();
+      var done = function () { msg("Copied. Paste it into Cita Helper's “one-click fill” page.", "ok"); log("Details copied to clipboard."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+      } else fallbackCopy(text, done);
+    });
+
+    renderChips(readForm());
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { msg("Copy failed — select the details manually.", "err"); }
+    document.body.removeChild(ta);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
+</body>
+</html>
