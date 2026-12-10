@@ -1,0 +1,18 @@
+{
+  "name": "cita-booking-website",
+  "version": "1.0.0",
+  "description": "Spain cita booking - customer document collection website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.6"
+  }
+}

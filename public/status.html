@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>স্ট্যাটাস দেখুন — CitaBooking</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">E</span>
+      <span class="brand-text">Cita<b>Booking</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html#services" data-i18n="foot.l1">সেবা</a>
+      <a href="index.html#form" data-i18n="foot.l2">ডকুমেন্ট জমা দিন</a>
+      <a href="status.html" data-i18n="foot.l3">স্ট্যাটাস দেখুন</a>
+    </nav>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="bn">বাংলা</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="status-box">
+      <h1 class="sec-title" data-i18n="st.title">আপনার cita এর স্ট্যাটাস</h1>
+      <p class="sec-sub" data-i18n="st.sub">রেফারেন্স নম্বর দিয়ে দেখুন কোন অবস্থায় আছে</p>
+
+      <form class="status-search" id="statusForm">
+        <input type="text" id="refInput" data-i18n-ph="st.ph" placeholder="যেমন: CT-2026-123456" autocomplete="off">
+        <button class="btn btn-primary" type="submit" data-i18n="st.btn">খুঁজুন</button>
+      </form>
+
+      <div class="form-msg err" id="stErr" hidden></div>
+
+      <div class="status-result" id="stResult" hidden></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-bottom">© 2026 CitaBooking</div>
+</footer>
+
+<script src="i18n.js"></script>
+<script>
+(function () {
+  var saved = 'bn';
+  try { saved = localStorage.getItem('cita_lang') || 'bn'; } catch (e) {}
+  window.setLang(saved);
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.addEventListener('click', function () { window.setLang(b.dataset.lang); });
+  });
+
+  var form = document.getElementById('statusForm');
+  var input = document.getElementById('refInput');
+  var err = document.getElementById('stErr');
+  var out = document.getElementById('stResult');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.hidden = true; out.hidden = true;
+    var ref = input.value.trim();
+    if (!ref) return;
+
+    fetch('/api/status/' + encodeURIComponent(ref))
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.s !== 200) { err.textContent = window.t('st.err'); err.hidden = false; return; }
+        render(res.d);
+      })
+      .catch(function () { err.textContent = 'Network error'; err.hidden = false; });
+  });
+
+  var lastRow = null;
+
+  window.addEventListener('langchange', function () {
+    if (lastRow) render(lastRow);
+  });
+
+  function render(row) {
+    lastRow = row;
+    var lang = window.CURRENT_LANG || 'bn';
+    var statusKey = window.STATUS_LABEL_KEY[row.status] || 'st.s1';
+    var svc = window.SERVICE_LABELS[row.service];
+    var svcLabel = svc ? svc[lang] : row.service;
+
+    out.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">' +
+        '<div><div class="muted" style="font-size:13.5px">' + window.t('st.found') + '</div>' +
+        '<div class="mono" style="font-size:20px">' + esc(row.ref) + '</div></div>' +
+        '<span class="badge ' + esc(row.status) + '">' + esc(window.t(statusKey)) + '</span>' +
+      '</div>' +
+      '<dl class="kv">' +
+        '<dt>' + window.t('st.service') + '</dt><dd>' + esc(svcLabel) + '</dd>' +
+        '<dt>' + window.t('st.subdate') + '</dt><dd>' + esc(row.created_at) + '</dd>' +
+        '<dt>' + window.t('st.upd') + '</dt><dd>' + esc(row.updated_at) + '</dd>' +
+      '</dl>';
+    out.hidden = false;
+    out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>

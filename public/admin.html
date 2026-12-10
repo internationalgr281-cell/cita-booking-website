@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — CitaBooking</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="brand" style="justify-content:center">
+      <span class="brand-mark">E</span>
+      <span class="brand-text">Cita<b>Booking</b></span>
+    </div>
+    <h1>Admin Panel</h1>
+    <p>Enter your password to manage submissions</p>
+    <form id="loginForm">
+      <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+      <div class="form-msg err" id="loginErr" hidden></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="admin-shell" id="dashView" hidden>
+  <aside class="side">
+    <div class="brand"><span class="brand-mark">E</span><span class="brand-text">Cita<b>Booking</b></span></div>
+    <nav>
+      <a href="#" class="on">📊 Submissions</a>
+      <a href="index.html" target="_blank">🌐 View website</a>
+      <a href="status.html" target="_blank">🔎 Status page</a>
+    </nav>
+    <button class="out" id="logoutBtn">↩ Log out</button>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1>Submissions</h1>
+        <p>Customer documents & cita requests</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Refresh</button>
+    </div>
+
+    <div class="stat-row" id="statRow">
+      <div class="stat s-total"><b id="stTotal">0</b><span>Total</span></div>
+      <div class="stat s-new"><b id="stNew">0</b><span>New</span></div>
+      <div class="stat s-reviewing"><b id="stReviewing">0</b><span>Under review</span></div>
+      <div class="stat s-booked"><b id="stBooked">0</b><span>Booked</span></div>
+      <div class="stat s-done"><b id="stDone">0</b><span>Completed</span></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Search name, ref, email, phone, passport...">
+      <select id="filter">
+        <option value="">All statuses</option>
+        <option value="new">New</option>
+        <option value="reviewing">Under review</option>
+        <option value="booked">Booked</option>
+        <option value="done">Completed</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ref</th><th>Name</th><th>Service</th><th>Contact</th>
+            <th>Docs</th><th>Status</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="7" class="empty">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="i18n.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
