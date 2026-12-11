@@ -185,6 +185,86 @@
     officeField.hidden = false;
   });
 
+  // ---------- Reference number + Google Sheet ----------
+  // The form still posts to FormSubmit (which e-mails the documents to us),
+  // but before that we also write the text details into the Google Sheet so
+  // the customer gets a reference number they can track and start later.
+  var CCFG = window.CITA_CONFIG || {};
+
+  function cfgVal(name) {
+    var el = form.elements[name];
+    return el && el.value ? String(el.value).trim() : '';
+  }
+
+  function makeRef() {
+    return 'CT-' + new Date().getFullYear() + '-' +
+      String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function buildPayload(ref) {
+    var nie = cfgVal('NIE/TIE number');
+    var pass = cfgVal('Passport number');
+    var prov = provinceSel.value;
+    if (prov === 'Other province') prov = provOtherInput.value.trim() || 'Other province';
+
+    return {
+      action: 'submit',
+      token: CCFG.siteToken || '',
+      ref: ref,
+      honeypot: (form.elements['_honey'] && form.elements['_honey'].value) || '',
+      name: cfgVal('Full name'),
+      email: cfgVal('Email'),
+      phone: cfgVal('Phone'),
+      nationality: cfgVal('Nationality'),
+      docType: nie ? 'NIE' : (pass ? 'PASAPORTE' : ''),
+      docNumber: nie || pass,
+      service: cfgVal('Service'),
+      province: prov,
+      office: officeSel.value || '',
+      dateFrom: cfgVal('Preferred date'),
+      dateTo: '',
+      address: cfgVal('Address'),
+      notes: cfgVal('Notes')
+    };
+  }
+
+  function sheetCall(payload) {
+    if (!CCFG.sheetUrl) return Promise.resolve(null);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var done = false;
+    var timer = setTimeout(function () { if (!done && ctrl) ctrl.abort(); }, 7000);
+    return fetch(CCFG.sheetUrl, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { done = true; clearTimeout(timer); return j || null; })
+      .catch(function () { done = true; clearTimeout(timer); return null; });
+  }
+
+  function saveToSheet() {
+    // The customer always gets a reference number, even if the sheet call
+    // fails — otherwise they would have nothing to quote to us.
+    var ref = makeRef();
+    if (!CCFG.sheetUrl) return Promise.resolve(ref);
+    var payload = buildPayload(ref);
+    return sheetCall(payload).then(function (j) {
+      if (j && j.ok && j.ref) return j.ref;
+      return sheetCall(payload).then(function (j2) {
+        return (j2 && j2.ok && j2.ref) ? j2.ref : ref;
+      });
+    });
+  }
+
+  function applyRef(ref) {
+    if (!ref) return;
+    var f = document.getElementById('refField');
+    if (f) f.value = ref;
+    var n = document.getElementById('nextField');
+    if (n) n.value = 'thanks.html?ref=' + encodeURIComponent(ref);
+    try { sessionStorage.setItem('cita_ref', ref); } catch (e) {}
+  }
+
   // ---------- Submit ----------
   var form = document.getElementById('citaForm');
   var msg = document.getElementById('formMsg');
@@ -227,6 +307,14 @@
 
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span> ' + t('f.sending');
+
+    // Write the details to the Google Sheet first (best effort — the page must
+    // never hang because of it), then post to FormSubmit exactly as before so
+    // the documents still reach us by e-mail.
+    saveToSheet().then(function (ref) {
+      applyRef(ref);
+      form.submit();
+    });
   });
 
   function showErr(text) {

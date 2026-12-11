@@ -4,9 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Submitted — CitaBooking</title>
-<meta name="description" content="Your documents were submitted successfully. We will contact you by email or phone.">
+<meta name="description" content="Your documents were submitted successfully. Your reference number and payment details are on this page.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="style.css?v=5">
+<style>
+.refcard{background:linear-gradient(135deg,rgba(158,27,50,.06),rgba(245,166,35,.10));border:1.5px dashed var(--red);border-radius:16px;padding:22px;text-align:center;margin:22px 0}
+.refcard .lbl{font-size:12.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.refcard .val{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:2px;color:var(--red);margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.refcard .hint{font-size:13.5px;color:var(--ink2);margin-top:10px;line-height:1.6}
+.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin-top:8px}
+@media(max-width:640px){.paygrid{grid-template-columns:1fr}}
+.pay{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.pay .lbl{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.pay .num{font-size:19px;font-weight:800;letter-spacing:.4px;word-break:break-all}
+.pay .type{font-size:13px;color:var(--muted);margin-top:4px}
+.pay.full{grid-column:1/-1}
+.pay .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14.5px;border-bottom:1px dashed var(--line)}
+.pay .row:last-child{border-bottom:0}
+.pay .row span{color:var(--muted)}
+.pay .row b{text-align:right}
+.note{background:#fff8ec;border:1px solid #ffe3b0;color:#8a5a06;font-size:13.5px;padding:13px 15px;border-radius:12px;margin-top:14px;line-height:1.6;text-align:left}
+.paybox{display:none}
+.paybox.show{display:block}
+</style>
 </head>
 <body>
 
@@ -19,6 +39,7 @@
     <nav class="nav-links">
       <a href="index.html#services">Services</a>
       <a href="index.html#form">Submit documents</a>
+      <a href="client.html">Track my cita</a>
     </nav>
   </div>
 </header>
@@ -33,6 +54,38 @@
         We will verify them and contact you by email or phone.
       </p>
 
+      <!-- reference number -->
+      <div class="refcard" id="refCard" hidden>
+        <div class="lbl">Your reference number</div>
+        <div class="val" id="refVal">—</div>
+        <div class="hint">
+          <b>Save this number.</b> You need it to check your status and to start
+          your cita search from the client panel.
+        </div>
+        <div class="hero-actions" style="justify-content:center;margin-top:18px">
+          <a class="btn btn-primary" id="panelBtn" href="client.html">Open my client panel</a>
+        </div>
+      </div>
+
+      <!-- payment -->
+      <div class="paybox" id="payBox">
+        <h2 class="sec-title" style="font-size:clamp(21px,3vw,26px);margin-top:8px">Step 2 — Pay to activate your search</h2>
+        <p class="sec-sub" style="margin-top:10px;max-width:600px;margin-left:auto;margin-right:auto">
+          Send the agreed amount using any method below, then put your
+          reference number in the payment's <b>Reference / description</b> field.
+        </p>
+        <div class="paygrid" id="payGrid"></div>
+        <div class="note" id="payNote"></div>
+        <div class="hero-actions" style="justify-content:center;margin-top:22px">
+          <a class="btn btn-ghost" id="waBtn" href="#" target="_blank" rel="noopener">Send screenshot on WhatsApp</a>
+          <a class="btn btn-ghost" href="mailto:internationalgr281@gmail.com">Email us</a>
+        </div>
+        <p class="muted" style="margin-top:16px;font-size:13.5px">
+          After we approve the payment, the <b>Start</b> button appears in your
+          client panel and you can begin the search yourself.
+        </p>
+      </div>
+
       <div class="privacy" style="margin-top:26px;text-align:left">
         📌 <b>Important:</b> A <b>confirmation email</b> has been sent to your inbox
         (and possibly your Spam folder). Please confirm it — otherwise we will not
@@ -40,7 +93,7 @@
       </div>
 
       <div class="hero-actions" style="justify-content:center;margin-top:28px">
-        <a class="btn btn-primary" href="index.html">Back to the form</a>
+        <a class="btn btn-ghost" href="index.html">Back to the form</a>
         <a class="btn btn-ghost" href="mailto:internationalgr281@gmail.com">Email us</a>
       </div>
 
@@ -57,6 +110,68 @@
 </footer>
 
 <script src="i18n.js?v=4"></script>
-<script>window.setLang();</script>
+<script src="config.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  window.setLang();
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // The reference number: from the address bar, or what the form stored.
+  var ref = new URLSearchParams(location.search).get('ref');
+  if (!ref) { try { ref = sessionStorage.getItem('cita_ref'); } catch (e) {} }
+  if (!ref) { try { ref = localStorage.getItem('cita_ref'); } catch (e) {} }
+  ref = ref ? String(ref).trim().toUpperCase() : '';
+
+  if (ref && /^CT-\d{4}-\d{4,8}$/.test(ref)) {
+    document.getElementById('refVal').textContent = ref;
+    document.getElementById('refCard').hidden = false;
+    document.getElementById('panelBtn').href = 'client.html?ref=' + encodeURIComponent(ref);
+    try { localStorage.setItem('cita_ref', ref); } catch (e) {}
+  }
+
+  // Payment details come from config.js — same numbers everywhere.
+  var cfg = window.CITA_CONFIG || {};
+  var p = cfg.payment || {};
+  var g = '';
+  if (p.bKash && p.bKash.number) {
+    g += '<div class="pay"><div class="lbl">' + esc(p.bKash.label) + '</div>' +
+         '<div class="num">' + esc(p.bKash.number) + '</div>' +
+         '<div class="type">' + esc(p.bKash.type || 'Send Money') + '</div></div>';
+  }
+  if (p.nagad && p.nagad.number) {
+    g += '<div class="pay"><div class="lbl">' + esc(p.nagad.label) + '</div>' +
+         '<div class="num">' + esc(p.nagad.number) + '</div>' +
+         '<div class="type">' + esc(p.nagad.type || 'Send Money') + '</div></div>';
+  }
+  if (p.bank && p.bank.accountNumber) {
+    g += '<div class="pay full"><div class="lbl">' + esc(p.bank.label) + '</div>' +
+         '<div class="row"><span>Bank</span><b>' + esc(p.bank.bankName) + '</b></div>' +
+         '<div class="row"><span>Account name</span><b>' + esc(p.bank.accountName) + '</b></div>' +
+         '<div class="row"><span>Account number</span><b>' + esc(p.bank.accountNumber) + '</b></div>' +
+         (p.bank.routing ? '<div class="row"><span>Routing</span><b>' + esc(p.bank.routing) + '</b></div>' : '') +
+         (p.bank.branch ? '<div class="row"><span>Branch</span><b>' + esc(p.bank.branch) + '</b></div>' : '') +
+         '</div>';
+  }
+
+  if (g) {
+    document.getElementById('payGrid').innerHTML = g;
+    var note = p.note || '';
+    if (p.whatsapp) note += ' WhatsApp: ' + p.whatsapp;
+    document.getElementById('payNote').textContent = note;
+    if (p.whatsapp) {
+      document.getElementById('waBtn').href =
+        'https://wa.me/' + String(p.whatsapp).replace(/\D/g, '');
+    }
+    document.getElementById('payBox').classList.add('show');
+  }
+})();
+</script>
+
 </body>
 </html>
