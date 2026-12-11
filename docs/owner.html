@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Owner setup — CitaBooking</title>
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+.panel{max-width:760px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--sh);margin-bottom:20px}
+.card h3{font-size:17px;font-weight:800;letter-spacing:-.3px;margin-bottom:6px}
+.card .sub{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;box-sizing:border-box;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fbfcfe}
+.field input:focus{outline:none;border-color:var(--red);background:#fff;box-shadow:0 0 0 4px rgba(158,27,50,.10)}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.msg{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;font-size:14.5px;font-weight:600;border:1px solid;word-break:break-word}
+.msg.show{display:block}
+.msg.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.msg.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.msg.info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.badge{display:inline-block;font-size:13px;font-weight:800;padding:6px 14px;border-radius:99px;letter-spacing:.3px;background:#f1f5f9;border:1px solid #cbd5e1;color:#475569}
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:14.5px;color:var(--muted);line-height:1.55}
+.steps li .dot{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--bg-alt);border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">E</span>
+      <span class="brand-text">Cita<b>Booking</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="client.html">Track my cita</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container panel">
+
+    <div style="text-align:center;margin-bottom:26px">
+      <span class="pill">⚙️ Owner only</span>
+      <h2 class="sec-title">Connect Cita Hunter to this website</h2>
+      <p class="sec-sub" style="max-width:600px;margin:12px auto 0">
+        Do this once on your own computer. The extension then reads the Google Sheet
+        every minute, starts the search when a customer presses Start, and writes the
+        progress back. Nothing here is stored in the website repository.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Connection</h3>
+      <p class="sub">Current state: <span class="badge" id="stateBadge">checking…</span></p>
+
+      <div class="field">
+        <label for="extId">Cita Hunter extension ID</label>
+        <input type="text" id="extId" placeholder="abcdefghijklmnopqrstuvwxyzabcdef" autocomplete="off" spellcheck="false">
+        <div class="hint">chrome://extensions → Cita Hunter POWER → Details → Extension ID. Saved in this browser only.</div>
+      </div>
+
+      <div class="field">
+        <label for="sheetUrl">Google Sheet web app URL</label>
+        <input type="text" id="sheetUrl" placeholder="https://script.google.com/macros/s/AKfycb…/exec" autocomplete="off" spellcheck="false">
+        <div class="hint">The /exec URL from your Apps Script deployment (step 6 of SETUP.md).</div>
+      </div>
+
+      <div class="field">
+        <label for="adminToken">ADMIN_TOKEN</label>
+        <input type="password" id="adminToken" placeholder="the same word you set in Code.gs" autocomplete="off" spellcheck="false">
+        <div class="hint">Never written into the website — it stays in this tab and inside the extension.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="connectBtn" type="button">Connect</button>
+        <button class="btn btn-ghost" id="checkBtn" type="button">Check connection</button>
+        <button class="btn btn-ghost" id="clearBtn" type="button">Disconnect</button>
+      </div>
+
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card">
+      <h3>How the whole flow works</h3>
+      <ul class="steps">
+        <li><span class="dot">1</span><span>Customer submits the form → a row appears in your Google Sheet.</span></li>
+        <li><span class="dot">2</span><span>You type <b>APPROVED</b> in the row's <b>Payment</b> cell.</span></li>
+        <li><span class="dot">3</span><span>Customer opens his panel and presses <b>▶ Start</b>.</span></li>
+        <li><span class="dot">4</span><span>Cita Hunter (on your computer) sees <b>StartRequested = YES</b>, imports his
+          details and starts the normal search — Cl@ve limits, captcha and licence behave
+          exactly as they always did.</span></li>
+        <li><span class="dot">5</span><span>The extension writes back <b>SEARCHING</b>, then <b>FOUND</b> with date, time and
+          office, so the customer sees it live in his panel.</span></li>
+      </ul>
+      <p class="sub" style="margin-top:14px">
+        Honest limits: the search runs on your computer, so Chrome must be open. Cl@ve allows
+        only 3 logins per hour, captchas still need a person, and no appointment is guaranteed.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-grid">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span class="brand-mark">E</span> <span class="brand-text">Cita<b>Booking</b></span></div>
+      <p class="foot-note">Appointments and paperwork in Spain, handled for you.</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <ul class="foot-list">
+        <li><a href="mailto:internationalgr281@gmail.com">internationalgr281@gmail.com</a></li>
+        <li><a href="https://wa.me/8801601791122" target="_blank" rel="noopener">WhatsApp +880 1601791122</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Quick links</h4>
+      <ul class="foot-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="client.html">Track my cita</a></li>
+        <li><a href="cita-helper.html">Cita Helper fill</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container foot-bottom">© <span id="yr"></span> CitaBooking. All rights reserved.</div>
+</footer>
+
+<script src="config.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $("yr").textContent = new Date().getFullYear();
+
+  var EXT_KEY = "cb_ext_id", TOKEN_KEY = "cb_admin_token";
+  $("extId").value = localStorage.getItem(EXT_KEY) || "";
+  $("sheetUrl").value = (window.CITA_CONFIG && CITA_CONFIG.sheetUrl) || "";
+  $("adminToken").value = sessionStorage.getItem(TOKEN_KEY) || "";
+
+  function say(kind, text) {
+    var m = $("msg");
+    m.className = "msg show " + kind;
+    m.textContent = text;
+  }
+  function badge(text, cls) {
+    var b = $("stateBadge");
+    b.textContent = text;
+    b.style.background = cls === "ok" ? "#ecfdf5" : cls === "err" ? "#fef2f2" : "";
+    b.style.borderColor = cls === "ok" ? "#a7f3d0" : cls === "err" ? "#fecaca" : "";
+    b.style.color = cls === "ok" ? "#065f46" : cls === "err" ? "#991b1b" : "";
+  }
+
+  function save() {
+    var id = $("extId").value.trim(), url = $("sheetUrl").value.trim(), tok = $("adminToken").value.trim();
+    localStorage.setItem(EXT_KEY, id);
+    sessionStorage.setItem(TOKEN_KEY, tok);
+    return { id: id, url: url, token: tok };
+  }
+
+  function send(id, message) {
+    return new Promise(function (resolve, reject) {
+      if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage)
+        return reject(new Error("This page must be opened in Chrome."));
+      if (!/^[a-p]{32}$/.test(id)) return reject(new Error("The extension ID must be 32 letters (a–p)."));
+      try {
+        chrome.runtime.sendMessage(id, message, function (reply) {
+          if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
+          if (!reply) return reject(new Error("The extension did not answer."));
+          resolve(reply);
+        });
+      } catch (err) { reject(err); }
+    });
+  }
+
+  function stateOf(reply) {
+    if (!reply || !reply.ok) return badge("not connected", "err");
+    if (reply.configured === false) return badge("extension ready, sheet not set", "");
+    badge("connected · extension v" + (reply.version || "?") + " · " + (reply.status || "idle"), "ok");
+  }
+
+  $("connectBtn").addEventListener("click", function () {
+    var v = save();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v.url))
+      return say("err", "Paste the Apps Script URL that ends with /exec.");
+    if (!v.token) return say("err", "Enter your ADMIN_TOKEN (the same word you set in Code.gs).");
+    say("info", "Connecting…");
+    send(v.id, { type: "SITE_CONFIG", url: v.url, token: v.token })
+      .then(function (r) {
+        if (!r.ok) return say("err", "The extension refused (" + (r.error || "?") + "). Check the extension ID and reload the test build.");
+        say("ok", "Connected. The extension now checks your sheet every minute.");
+        return send(v.id, { type: "SITE_STATE" }).then(stateOf);
+      })
+      .catch(function (err) { say("err", err.message); badge("not connected", "err"); });
+  });
+
+  $("checkBtn").addEventListener("click", function () {
+    var v = save();
+    say("info", "Checking…");
+    send(v.id, { type: "SITE_STATE" })
+      .then(function (r) {
+        stateOf(r);
+        if (r.ok) say("ok", r.configured ? "Connected and reading the sheet." : "Extension found, but no sheet configured yet — press Connect.");
+        else say("err", "The extension answered with an error.");
+      })
+      .catch(function (err) { say("err", err.message); badge("not connected", "err"); });
+  });
+
+  $("clearBtn").addEventListener("click", function () {
+    var v = save();
+    send(v.id, { type: "SITE_CONFIG", clear: true })
+      .then(function () { say("info", "Disconnected — the extension no longer reads any sheet."); badge("cleared", ""); })
+      .catch(function (err) { say("err", err.message); });
+  });
+
+  if ($("extId").value && $("adminToken").value) $("checkBtn").click();
+})();
+</script>
+</body>
+</html>
