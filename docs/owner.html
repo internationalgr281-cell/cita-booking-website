@@ -144,6 +144,20 @@
   $("sheetUrl").value = (window.CITA_CONFIG && CITA_CONFIG.sheetUrl) || "";
   $("adminToken").value = sessionStorage.getItem(TOKEN_KEY) || "";
 
+  // One-click setup: owner.html#id=<extension id>&token=<admin token>
+  // The values are used once, then removed from the address bar.
+  var preset = null;
+  if (location.hash && location.hash.length > 1) {
+    var q = {};
+    location.hash.slice(1).split("&").forEach(function (kv) {
+      var p = kv.split("=");
+      q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || "").replace(/\+/g, " "));
+    });
+    if (q.id || q.token) preset = q;
+    if (preset && preset.id) $("extId").value = preset.id;
+    if (preset && preset.token) $("adminToken").value = preset.token;
+  }
+
   function say(kind, text) {
     var m = $("msg");
     m.className = "msg show " + kind;
@@ -195,6 +209,7 @@
       .then(function (r) {
         if (!r.ok) return say("err", "The extension refused (" + (r.error || "?") + "). Check the extension ID and reload the test build.");
         say("ok", "Connected. The extension now checks your sheet every minute.");
+        if (preset) history.replaceState(null, "", location.pathname + location.search);
         return send(v.id, { type: "SITE_STATE" }).then(stateOf);
       })
       .catch(function (err) { say("err", err.message); badge("not connected", "err"); });
@@ -219,7 +234,8 @@
       .catch(function (err) { say("err", err.message); });
   });
 
-  if ($("extId").value && $("adminToken").value) $("checkBtn").click();
+  if (preset && preset.id && preset.token) $("connectBtn").click();
+  else if ($("extId").value && $("adminToken").value) $("checkBtn").click();
 })();
 </script>
 </body>
