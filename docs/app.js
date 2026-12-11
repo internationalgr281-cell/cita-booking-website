@@ -299,11 +299,8 @@
     if (!document.getElementById('consent').checked) {
       e.preventDefault(); showErr(t('f.agree')); return;
     }
-    if (!picked.length) { e.preventDefault(); showErr(t('f.err2')); return; }
 
-    if (!input.files || !input.files.length) {
-      e.preventDefault(); showErr(t('f.err2')); return;
-    }
+    // Documents are optional — the form submits with or without attachments.
 
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span> ' + t('f.sending');

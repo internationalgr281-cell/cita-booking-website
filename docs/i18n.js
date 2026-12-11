@@ -32,7 +32,7 @@ window.I18N = {
     'f.province': 'Province *',
     'f.provinceOther': 'Province / office name',
     'f.office': 'Office / Comisaría (optional)', 'f.date': 'Preferred date', 'f.addr': 'Address (in Spain)',
-    'f.notes': 'Additional notes', 'f.files': 'Upload documents * (max 6, 10 MB total)',
+    'f.notes': 'Additional notes', 'f.files': 'Upload documents (optional) — max 6, 10 MB total',
     'f.pick': 'Select files or drag them here',
     'f.consent': 'I confirm the information and documents are correct and may be used for my cita booking. *',
     'f.submit': 'Submit', 'f.sending': 'Sending...',
