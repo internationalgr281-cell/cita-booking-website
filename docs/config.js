@@ -18,7 +18,7 @@ window.CITA_CONFIG = {
   sheetUrl: '',
 
   // Must match SITE_TOKEN in Code.gs
-  siteToken: 'CHANGE_THIS_SITE_TOKEN',
+  siteToken: 'citasite-2026-gr',
 
   payment: {
     currency: 'BDT',

@@ -24,8 +24,8 @@
  * ==========================================================================
  */
 
-var SITE_TOKEN  = 'CHANGE_THIS_SITE_TOKEN';
-var ADMIN_TOKEN = 'CHANGE_THIS_ADMIN_TOKEN';
+var SITE_TOKEN  = 'citasite-2026-gr';
+var ADMIN_TOKEN = 'citaadmin-2026-gr';
 var SHEET_NAME  = 'Submissions';
 
 var COLS = [
