@@ -110,6 +110,16 @@ function writeCell_(sh, row, colName, value) {
   sh.getRange(row, idx + 1).setValue(value);
 }
 
+// Sheets turns "2027-02-01" into a Date, and JSON turns that Date into a UTC
+// timestamp (2027-01-31T23:00:00.000Z) — one day off for the bot and ugly for
+// the customer. Format every date in the script's own timezone instead.
+function fmtDate_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime())) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  }
+  return v;
+}
+
 function publicStatus_(r) {
   return {
     ok: true,
@@ -122,7 +132,7 @@ function publicStatus_(r) {
     payment: String(r.Payment || 'PENDING').toUpperCase(),
     startRequested: String(r.StartRequested || '').toUpperCase() === 'YES',
     botStatus: String(r.BotStatus || 'IDLE').toUpperCase(),
-    foundDate: r.FoundDate ? String(r.FoundDate) : '',
+    foundDate: r.FoundDate ? String(fmtDate_(r.FoundDate)) : '',
     foundTime: r.FoundTime ? String(r.FoundTime) : '',
     foundOffice: r.FoundOffice ? String(r.FoundOffice) : '',
     updated: r.UpdatedAt ? new Date(r.UpdatedAt).toISOString() : ''
@@ -200,7 +210,7 @@ function admin_(sh, b, kind) {
     var vals = sh.getRange(2, 1, last - 1, COLS.length).getValues();
     var rows = vals.map(function (v) {
       var o = {};
-      for (var i = 0; i < COLS.length; i++) o[COLS[i]] = v[i];
+      for (var i = 0; i < COLS.length; i++) o[COLS[i]] = fmtDate_(v[i]);
       return o;
     });
     return { ok: true, rows: rows };
