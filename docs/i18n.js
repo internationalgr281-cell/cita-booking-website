@@ -36,7 +36,7 @@ window.I18N = {
     'f.pick': 'Select files or drag them here',
     'f.consent': 'I confirm the information and documents are correct and may be used for my cita booking. *',
     'f.submit': 'Submit', 'f.sending': 'Sending...',
-    'f.note': 'After submitting you will get a confirmation email — please confirm it.',
+    'f.note': 'After submitting you will get a reference number — save it to track your cita.',
     'f.err1': 'Please fill all required fields.',
     'f.err2': 'Please upload at least one document.',
     'f.err3': 'Maximum 6 files allowed.',

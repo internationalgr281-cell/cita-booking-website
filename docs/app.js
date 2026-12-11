@@ -4,7 +4,7 @@
   window.setLang();
 
   // ---------- File handling ----------
-  // FormSubmit: max 6 files, 10 MB total per submission
+  // Up to 6 files, 10 MB total per submission
   var input = document.getElementById('fileInput');
   var list = document.getElementById('fileList');
   var zone = document.getElementById('dropZone');
@@ -205,9 +205,9 @@
   }
 
   // ---------- Reference number + Google Sheet ----------
-  // The form still posts to FormSubmit (which e-mails the documents to us),
-  // but before that we also write the text details into the Google Sheet so
-  // the customer gets a reference number they can track and start later.
+  // Everything the customer sends goes to one place: the Apps Script backend
+  // writes the row into the Google Sheet, which is what gives the customer a
+  // reference number they can track and start later.
   var CCFG = window.CITA_CONFIG || {};
 
   function cfgVal(name) {
@@ -310,8 +310,6 @@
     if (!ref) return;
     var f = document.getElementById('refField');
     if (f) f.value = ref;
-    var n = document.getElementById('nextField');
-    if (n) n.value = 'thanks.html?ref=' + encodeURIComponent(ref);
     try { sessionStorage.setItem('cita_ref', ref); } catch (e) {}
   }
 
@@ -356,15 +354,11 @@
     btn.innerHTML = '<span class="spin"></span> ' + t('f.sending');
 
     // Write the details and the documents to the Apps Script backend, which
-    // stores the row and e-mails the files to us. FormSubmit is no longer
-    // involved, so there is nothing to activate.
+    // stores the row and e-mails the files to us. One endpoint, nothing else
+    // to activate.
     saveToSheet(true).then(function (ref) {
       applyRef(ref);
-      if (CCFG.sheetUrl) {
-        window.location.href = 'thanks.html?ref=' + encodeURIComponent(ref);
-      } else {
-        form.submit();
-      }
+      window.location.href = 'thanks.html?ref=' + encodeURIComponent(ref);
     });
   });
 
