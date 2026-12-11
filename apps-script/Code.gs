@@ -28,12 +28,16 @@ var SITE_TOKEN  = 'citasite-2026-gr';
 var ADMIN_TOKEN = 'citaadmin-2026-gr';
 var SHEET_NAME  = 'Submissions';
 
+// Uploaded documents are e-mailed here by the submit action below.
+var NOTIFY_EMAIL = 'internationalgr281@gmail.com';
+
 var COLS = [
   'Reference', 'Created', 'Name', 'Email', 'Phone', 'Nationality',
   'DocType', 'DocNumber', 'Service', 'Province', 'Office',
   'DateFrom', 'DateTo', 'Address', 'Notes',
   'Payment', 'PaidAt', 'StartRequested', 'BotStatus',
-  'FoundDate', 'FoundTime', 'FoundOffice', 'UpdatedAt'
+  'FoundDate', 'FoundTime', 'FoundOffice', 'UpdatedAt',
+  'DateOfBirth'
 ];
 
 /* ------------------------------------------------------------------ setup */
@@ -166,9 +170,96 @@ function submit_(sh, b) {
     clean_(b.dateFrom, 20), clean_(b.dateTo, 20),
     clean_(b.address, 160), clean_(b.notes, 500),
     'PENDING', '', 'NO', 'IDLE',
-    '', '', '', now
+    '', '', '', now,
+    clean_(b.dob, 20)
   ]);
-  return { ok: true, ref: ref };
+
+  // Documents ride along with the same request that wrote the row, so the
+  // website only ever talks to this one endpoint.
+  var mailed = false;
+  try { mailed = sendDocs_(ref, b, b.files); } catch (err) {
+    console.log('documents not mailed: ' + err);
+  }
+  return { ok: true, ref: ref, mailed: mailed };
+}
+
+/* ----------------------------------------------------------- documents --
+ * The site used to post the files to a second service, which needed its own
+ * one-time activation. The files now arrive here as base64 next to the text
+ * fields and leave again as a single e-mail with attachments.
+ * ------------------------------------------------------------------------ */
+function sendDocs_(ref, b, files) {
+  if (!files || !files.length) return false;
+
+  var blobs = [], total = 0;
+  for (var i = 0; i < files.length && blobs.length < 6; i++) {
+    var f = files[i] || {};
+    var data = String(f.data || '').replace(/^data:[^,]*,/, '');
+    if (!data) continue;
+    var bytes;
+    try { bytes = Utilities.base64Decode(data); } catch (err) { continue; }
+    total += bytes.length;
+    if (total > 12 * 1024 * 1024) break; // Gmail caps an e-mail at 25 MB
+    blobs.push(Utilities.newBlob(
+      bytes,
+      String(f.type || 'application/octet-stream'),
+      String(f.name || ('document-' + (i + 1)))
+    ));
+  }
+  if (!blobs.length) return false;
+
+  var lines = [
+    'Reference: ' + ref,
+    'Name: ' + (b.name || ''),
+    'Email: ' + (b.email || ''),
+    'Phone: ' + (b.phone || ''),
+    'Nationality: ' + (b.nationality || ''),
+    'Document: ' + ((b.docType || '') + ' ' + (b.docNumber || '')).replace(/^\s+/, ''),
+    'Service: ' + (b.service || ''),
+    'Province: ' + (b.province || '') + (b.office ? ' / ' + b.office : ''),
+    'Date of birth: ' + (b.dob || ''),
+    'Preferred date: ' + (b.dateFrom || ''),
+    'Address: ' + (b.address || ''),
+    'Notes: ' + (b.notes || ''),
+    '',
+    'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+  ];
+
+  GmailApp.sendEmail(
+    NOTIFY_EMAIL,
+    'New Cita application - documents submitted (' + ref + ')',
+    lines.join('\n'),
+    { name: 'CitaBooking', attachments: blobs }
+  );
+  return true;
+}
+
+/* ------------------------------------------------------- one-off helpers */
+
+// Run once after pasting this file: adds the DateOfBirth header to a sheet
+// that was created before that column existed. Never clears anything.
+function addDobColumn() {
+  var sh = sheet_();
+  sh.getRange(1, COLS.length)
+    .setValue('DateOfBirth')
+    .setFontWeight('bold').setBackground('#9e1b32').setFontColor('#ffffff');
+  sh.autoResizeColumn(COLS.length);
+  return 'DateOfBirth added at column ' + COLS.length;
+}
+
+// Run once to grant the Gmail permission and prove attachments work.
+function testDocEmail() {
+  var blob = Utilities.newBlob(
+    'Document delivery from the CitaBooking backend is working.',
+    'text/plain', 'cita-booking-test.txt'
+  );
+  GmailApp.sendEmail(
+    NOTIFY_EMAIL,
+    'CitaBooking - document delivery test',
+    'Test e-mail from the Apps Script backend. The attachment proves documents can reach you without any third-party form service.',
+    { name: 'CitaBooking', attachments: [blob] }
+  );
+  return 'Test e-mail sent to ' + NOTIFY_EMAIL;
 }
 
 function status_(sh, b) {

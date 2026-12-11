@@ -235,6 +235,7 @@
       email: cfgVal('Email'),
       phone: cfgVal('Phone'),
       nationality: cfgVal('Nationality'),
+      dob: cfgVal('Date of birth'),
       docType: nie ? 'NIE' : (pass ? 'PASAPORTE' : ''),
       docNumber: nie || pass,
       service: cfgVal('Service'),
@@ -247,11 +248,11 @@
     };
   }
 
-  function sheetCall(payload) {
+  function sheetCall(payload, timeoutMs) {
     if (!CCFG.sheetUrl) return Promise.resolve(null);
     var ctrl = window.AbortController ? new AbortController() : null;
     var done = false;
-    var timer = setTimeout(function () { if (!done && ctrl) ctrl.abort(); }, 7000);
+    var timer = setTimeout(function () { if (!done && ctrl) ctrl.abort(); }, timeoutMs || 7000);
     return fetch(CCFG.sheetUrl, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -261,16 +262,46 @@
       .catch(function () { done = true; clearTimeout(timer); return null; });
   }
 
-  function saveToSheet() {
+  // Documents travel with the same request that writes the row: base64 in the
+  // JSON body, decoded again by Apps Script and e-mailed to us from there.
+  // One endpoint, no second service and no activation step.
+  function readDocs() {
+    var files = picked.slice(0, MAX_FILES);
+    if (!files.length) return Promise.resolve([]);
+    return Promise.all(files.map(function (f) {
+      return new Promise(function (resolve) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var s = String(fr.result || '');
+          resolve({
+            name: f.name,
+            type: f.type || 'application/octet-stream',
+            data: s.slice(s.indexOf(',') + 1)
+          });
+        };
+        fr.onerror = function () { resolve(null); };
+        fr.readAsDataURL(f);
+      });
+    })).then(function (arr) { return arr.filter(Boolean); });
+  }
+
+  function saveToSheet(withDocs) {
     // The customer always gets a reference number, even if the sheet call
     // fails — otherwise they would have nothing to quote to us.
     var ref = makeRef();
     if (!CCFG.sheetUrl) return Promise.resolve(ref);
-    var payload = buildPayload(ref);
-    return sheetCall(payload).then(function (j) {
-      if (j && j.ok && j.ref) return j.ref;
-      return sheetCall(payload).then(function (j2) {
-        return (j2 && j2.ok && j2.ref) ? j2.ref : ref;
+    return (withDocs ? readDocs() : Promise.resolve([])).then(function (files) {
+      var payload = buildPayload(ref);
+      payload.files = files;
+      var wait = files.length ? 45000 : 7000;
+      return sheetCall(payload, wait).then(function (j) {
+        if (j && j.ok && j.ref) return j.ref;
+        // Never retry a request that carried documents: a lost response must
+        // not turn into two copies of the same e-mail.
+        if (files.length) return ref;
+        return sheetCall(payload, wait).then(function (j2) {
+          return (j2 && j2.ok && j2.ref) ? j2.ref : ref;
+        });
       });
     });
   }
@@ -324,12 +355,16 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span> ' + t('f.sending');
 
-    // Write the details to the Google Sheet first (best effort — the page must
-    // never hang because of it), then post to FormSubmit exactly as before so
-    // the documents still reach us by e-mail.
-    saveToSheet().then(function (ref) {
+    // Write the details and the documents to the Apps Script backend, which
+    // stores the row and e-mails the files to us. FormSubmit is no longer
+    // involved, so there is nothing to activate.
+    saveToSheet(true).then(function (ref) {
       applyRef(ref);
-      form.submit();
+      if (CCFG.sheetUrl) {
+        window.location.href = 'thanks.html?ref=' + encodeURIComponent(ref);
+      } else {
+        form.submit();
+      }
     });
   });
 
