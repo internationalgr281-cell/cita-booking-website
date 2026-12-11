@@ -185,6 +185,25 @@
     officeField.hidden = false;
   });
 
+  // ---------- Service-dependent fields ----------
+  // "Cita para Huella" only needs seven things: NIE, name, province, e-mail,
+  // nationality, phone and date of birth. The rest would only be noise for a
+  // fingerprint appointment, so they are hidden (and never validated) for it.
+  var HUELLA_HIDE = ['fldPassport', 'fldDate', 'fldAddress', 'fldNotes'];
+  var serviceSel = document.querySelector('select[name="Service"]');
+
+  function applyServiceFields() {
+    var huella = !!serviceSel && serviceSel.value === 'Cita para Huella';
+    HUELLA_HIDE.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = huella;
+    });
+  }
+  if (serviceSel) {
+    serviceSel.addEventListener('change', applyServiceFields);
+    applyServiceFields();
+  }
+
   // ---------- Reference number + Google Sheet ----------
   // The form still posts to FormSubmit (which e-mails the documents to us),
   // but before that we also write the text details into the Google Sheet so
