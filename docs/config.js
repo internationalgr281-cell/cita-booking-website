@@ -15,7 +15,7 @@ window.CITA_CONFIG = {
 
   // Paste your Apps Script Web App URL here, e.g.
   // 'https://script.google.com/macros/s/AKfycb...../exec'
-  sheetUrl: '',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycby5NVkupWWLVebm08mtcjnAujxDl7kUML8PerYHRbFwTsaKoD_rFvBtzIsGHdIeDSwd/exec',
 
   // Must match SITE_TOKEN in Code.gs
   siteToken: 'citasite-2026-gr',
