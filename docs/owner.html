@@ -117,7 +117,11 @@
     <div class="card">
       <h3 style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <span>💰 Client orders</span>
-        <button class="mini" id="ordRefresh" type="button">↻ Refresh</button>
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="badge" id="botBadge" title="What Cita Hunter is doing right now">bot: –</span>
+          <button class="mini" id="botStop" type="button" hidden>⏹ Stop bot</button>
+          <button class="mini" id="ordRefresh" type="button">↻ Refresh</button>
+        </span>
       </h3>
       <p class="sub">
         Approve a payment and start the search in one click — no need to open the Google Sheet.
@@ -473,15 +477,63 @@
 
   $("ordRefresh").addEventListener("click", function () { loadOrders(); });
 
+  /* --------------------------------------------- bot status (from Chrome) */
+  var BOT_STATES = {
+    idle: ["bot: idle", ""],
+    waiting: ["bot: waiting", ""],
+    running: ["bot: 🔍 searching", "ok"],
+    cooldown: ["bot: cooldown", ""],
+    offline: ["bot: ⚠ offline", "err"],
+    needs_action: ["bot: ⚠ needs you", "err"],
+    slot_found: ["bot: ✅ slot found", "ok"],
+    ready_to_confirm: ["bot: ✅ ready to confirm", "ok"],
+    booked: ["bot: ✅ booked", "ok"]
+  };
+
+  function pollBot() {
+    var id = ($("extId").value || "").trim();
+    var b = $("botBadge");
+    if (!/^[a-p]{32}$/.test(id)) {
+      b.textContent = "bot: not connected";
+      b.style.background = ""; b.style.borderColor = ""; b.style.color = "";
+      $("botStop").hidden = true;
+      return Promise.resolve();
+    }
+    return send(id, { type: "SITE_STATE" }).then(function (r) {
+      var st = BOT_STATES[String(r && r.status || "idle").toLowerCase()] || ["bot: " + ((r && r.status) || "?"), ""];
+      b.textContent = st[0];
+      b.style.background = st[1] === "ok" ? "#ecfdf5" : st[1] === "err" ? "#fef2f2" : "";
+      b.style.borderColor = st[1] === "ok" ? "#a7f3d0" : st[1] === "err" ? "#fecaca" : "";
+      b.style.color = st[1] === "ok" ? "#065f46" : st[1] === "err" ? "#991b1b" : "";
+      $("botStop").hidden = !(r && r.status === "running");
+    }).catch(function () {
+      b.textContent = "bot: open this page in Chrome";
+      b.style.background = ""; b.style.borderColor = ""; b.style.color = "";
+      $("botStop").hidden = true;
+    });
+  }
+
+  $("botStop").addEventListener("click", function () {
+    var id = ($("extId").value || "").trim();
+    var b = $("botStop");
+    b.disabled = true;
+    sayOrd("info", "Stopping the current search…");
+    send(id, { type: "RUN_STOP" }).then(function () {
+      sayOrd("ok", "Stopped. Press Start on a client's row to begin again.");
+      pollBot();
+    }).catch(function (err) { sayOrd("err", err.message); }).then(function () { b.disabled = false; });
+  });
+
   function startOrdTimer() {
     if (ordTimer) clearInterval(ordTimer);
-    ordTimer = setInterval(function () { loadOrders(true); }, 15000);
+    ordTimer = setInterval(function () { loadOrders(true); pollBot(); }, 15000);
   }
 
   if (preset && preset.id && preset.token) $("connectBtn").click();
   else if ($("extId").value && $("adminToken").value) $("checkBtn").click();
 
   loadOrders();
+  pollBot();
   startOrdTimer();
 })();
 </script>
